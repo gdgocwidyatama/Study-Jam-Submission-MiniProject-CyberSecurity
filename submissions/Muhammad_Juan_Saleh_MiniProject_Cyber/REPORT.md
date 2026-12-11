@@ -67,7 +67,11 @@ Dengan memanfaatkan input yang telah dimodifikasi, pengujian berhasil membuat ko
 
 **Kondisi normal:**
 
+<img width="960" height="540" alt="A1-01-normal" src="https://github.com/user-attachments/assets/70c6ffd8-2fb0-4032-98b3-0350eb89882b" />
+
 **Hasil pengujian NoSQL Injection:**
+
+<img width="960" height="540" alt="A1-02-nosql-injection" src="https://github.com/user-attachments/assets/f18fb92b-adf1-4a33-a3f2-915e0ca3aa27" />
 
 ### 5. Dampak (Impact)
 
@@ -128,7 +132,11 @@ Pengujian dilakukan dengan memasukkan script JavaScript sederhana pada kolom Fir
 
 **Kondisi formulir sebelum pengujian:**
 
+<img width="960" height="540" alt="A3-01-profile-normal" src="https://github.com/user-attachments/assets/c4ba5d06-eb27-4831-93ab-ab531ca5851d" />
+
 **Hasil pengujian Stored XSS:**
+
+<img width="960" height="540" alt="A3-02-stored-xss" src="https://github.com/user-attachments/assets/73368edb-0477-4535-99f3-974c05b4e961" />
 
 ### 5. Dampak (Impact)
 
@@ -204,7 +212,15 @@ Pengujian dilakukan dengan mengubah parameter userId pada URL dari ID pengguna y
 
 **Kondisi awal pada ID pengguna 1:**
 
+<img width="960" height="540" alt="A4-01-allocations-normal" src="https://github.com/user-attachments/assets/fc7d2953-5617-4b89-a6e5-b284e4b13ac7" />
+
 **Hasil manipulasi ID menjadi 2:**
+
+<img width="1918" height="1078" alt="A4-02-idor-test" src="https://github.com/user-attachments/assets/e95529ca-9942-441d-8e4a-b153b2d371dc" />
+
+**Hasil manipulasi ID menjadi 3:**
+
+<img width="1918" height="1078" alt="A4-03-idor-additional" src="https://github.com/user-attachments/assets/d9277e9f-8813-4eee-aad9-1a7ac2112787" />
 
 ### 5. Dampak (Impact)
 
