@@ -30,6 +30,7 @@ Fitur *Stock Market Research* menerima parameter `url` dan `symbol` secara langs
 ### 3. Langkah Reproduksi (Steps to Reproduce)
 1. Login ke aplikasi OWASP NodeGoat menggunakan akun pengguna standar (`user1`).
 2. Buka menu **Research** pada endpoint `http://localhost:4000/research`.
+3. Manipulasi parameter `url` dan `symbol` pada bilah alamat browser dengan payload `http://localhost:4000/research?url=http://localhost:4000/&symbol=login` lalu tekan **Enter**.
 4. Amati bahwa server mengeksekusi permintaan ke jaringan lokalnya sendiri dan merender halaman login internal.
 
 ### 4. Bukti Eksploitasi (Proof of Concept / PoC)
@@ -49,6 +50,7 @@ function handleResearch(req, res) {
     if (!/^[A-Za-z0-9.-]{1,10}$/.test(symbol)) return res.status(400).send("Invalid symbol");
     needle.get(ALLOWED_BASE_URL + encodeURIComponent(symbol), (err, response, body) => {});
 }
+```
 
 ---
 
@@ -63,7 +65,7 @@ function handleResearch(req, res) {
 Endpoint `POST /contributions` yang berfungsi mengubah persentase potongan gaji tidak menerapkan verifikasi *Anti-CSRF Token* maupun pengecekan header `Origin`/`Referer` serta atribut cookie `SameSite=Strict`.
 
 ### 3. Langkah Reproduksi (Steps to Reproduce)
-1. Login ke OWASP NodeGoat (`user1`) dan buka menu **Contributions** (`http://localhost:4000/contributions`).
+1. Login ke aplikasi OWASP NodeGoat (`user1`) dan buka menu **Contributions** (`http://localhost:4000/contributions`).
 2. Eksekusi skrip permintaan `POST` tanpa token CSRF melalui *Developer Console*: `fetch('/contributions', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'preTax=10&afterTax=5&roth=5' })`.
 3. Muat ulang halaman `/contributions` dan amati bahwa persentase kontribusi gaji berubah menjadi `10%`, `5%`, dan `5%`.
 
@@ -78,6 +80,7 @@ Terapkan validasi token anti-CSRF unik pada setiap form yang mengubah data dan k
 
 ```javascript
 app.use(session({ secret: process.env.SESSION_SECRET, cookie: { httpOnly: true, sameSite: "strict", secure: true } }));
+```
 
 ---
 
