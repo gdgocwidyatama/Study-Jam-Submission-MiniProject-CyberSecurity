@@ -1,7 +1,7 @@
 # Laporan Bug Bounty — OWASP NodeGoat
 
 * **Nama Lengkap:** Muhammad Salman Zakiyuddin
-* **Email Terdaftar:** [salmanzakiyuddin@gmail.com]
+* **Email Terdaftar:** salmanzakiyuddin@gmail.com
 * **Tanggal Pengujian:** 04/12/2026 s.d. 12/12/2026
 * **Target:** OWASP NodeGoat
 
@@ -88,19 +88,24 @@ Fungsi `handleContributionsUpdate()` menggunakan `eval()` untuk mengonversi inpu
 Server mengeksekusi kode JavaScript arbitrer yang dikirim user. Berpotensi disalahgunakan untuk denial-of-service (`while(1)`), membaca file sistem, atau mengeksekusi perintah lain di server (Remote Code Execution).
 
 ### 6. Rekomendasi Perbaikan (Remediation)
-Mengganti `eval()` dengan `parseInt()` agar input hanya diperlakukan sebagai angka, bukan dieksekusi sebagai kode.
+Mengaktifkan auto-escaping pada konfigurasi template engine Swig di `server.js`, yang sebelumnya dinonaktifkan secara eksplisit.
 
 ```javascript
-// Sebelum
-var preTax = eval(req.body.preTax);
-var afterTax = eval(req.body.afterTax);
-var roth = eval(req.body.roth);
+// Sebelum (server.js)
+swig.setDefaults({
+    autoescape: false
+});
 
 // Sesudah
-var preTax = parseInt(req.body.preTax);
-var afterTax = parseInt(req.body.afterTax);
-var roth = parseInt(req.body.roth);
+swig.setDefaults({
+    autoescape: true
+});
 ```
+
+### 7. Verifikasi
+Setelah patch diterapkan, payload yang sama tidak lagi dieksekusi sebagai kode, melainkan ditampilkan sebagai teks biasa di navbar:
+
+![Sesudah patch - XSS tertutup](assets/after-xss-patched.png)
 
 ---
 ## Temuan #3: Stored Cross-Site Scripting (XSS) pada Halaman Profile
