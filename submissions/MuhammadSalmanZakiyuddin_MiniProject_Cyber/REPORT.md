@@ -1,7 +1,7 @@
 # Laporan Bug Bounty — OWASP NodeGoat
 
 * **Nama Lengkap:** Muhammad Salman Zakiyuddin
-* **Email Terdaftar:** salmanzakiyuddin@gmail.com
+* **Email Terdaftar:** [Isi Email]
 * **Tanggal Pengujian:** 04/12/2026 s.d. 12/12/2026
 * **Target:** OWASP NodeGoat
 
@@ -88,24 +88,19 @@ Fungsi `handleContributionsUpdate()` menggunakan `eval()` untuk mengonversi inpu
 Server mengeksekusi kode JavaScript arbitrer yang dikirim user. Berpotensi disalahgunakan untuk denial-of-service (`while(1)`), membaca file sistem, atau mengeksekusi perintah lain di server (Remote Code Execution).
 
 ### 6. Rekomendasi Perbaikan (Remediation)
-Mengaktifkan auto-escaping pada konfigurasi template engine Swig di `server.js`, yang sebelumnya dinonaktifkan secara eksplisit.
+Mengganti `eval()` dengan `parseInt()` agar input hanya diperlakukan sebagai angka, bukan dieksekusi sebagai kode.
 
 ```javascript
-// Sebelum (server.js)
-swig.setDefaults({
-    autoescape: false
-});
+// Sebelum
+var preTax = eval(req.body.preTax);
+var afterTax = eval(req.body.afterTax);
+var roth = eval(req.body.roth);
 
 // Sesudah
-swig.setDefaults({
-    autoescape: true
-});
+var preTax = parseInt(req.body.preTax);
+var afterTax = parseInt(req.body.afterTax);
+var roth = parseInt(req.body.roth);
 ```
-
-### 7. Verifikasi
-Setelah patch diterapkan, payload yang sama tidak lagi dieksekusi sebagai kode, melainkan ditampilkan sebagai teks biasa di navbar:
-
-![Sesudah patch - XSS tertutup](assets/after-xss-patched.png)
 
 ---
 ## Temuan #3: Stored Cross-Site Scripting (XSS) pada Halaman Profile
@@ -119,4 +114,29 @@ Setelah patch diterapkan, payload yang sama tidak lagi dieksekusi sebagai kode, 
 Form profil mengirim nilai field nama depan dan nama belakang ke server, dan tanpa validasi apa pun langsung disimpan ke database. Nilai-nilai itu kemudian dikirim balik ke browser tanpa escaping yang benar untuk ditampilkan di menu kanan atas, sehingga kode HTML/JavaScript yang disisipkan ikut dieksekusi.
 
 ### 3. Langkah Reproduksi (Steps to Reproduce)
-1.
+1. Login ke aplikasi OWASP NodeGoat menggunakan akun `user1` / `User1_123`.
+2. Buka menu `Profile` pada endpoint `http://localhost:4000/profile`.
+3. Masukkan payload berikut pada kolom `First Name`:
+
+   ```text
+   <script>alert('XSS')</script>
+   ```
+
+4. Klik tombol `Update` dan amati respons aplikasi yang muncul.
+
+### 4. Bukti Eksploitasi (Proof of Concept / PoC)
+![Popup alert XSS muncul](assets/xss-alert-popup.png)
+
+### 5. Dampak (Impact)
+Penyerang dapat menyisipkan skrip berbahaya yang akan dieksekusi di browser pengguna lain yang melihat profil tersebut, berpotensi mencuri sesi/cookie atau melakukan aksi atas nama korban (session hijacking).
+
+### 6. Rekomendasi Perbaikan (Remediation)
+Mengaktifkan HTML encoding otomatis pada template engine, atau mengubah tag template dari triple-mustache (tidak di-escape) menjadi double-mustache (di-escape).
+
+```javascript
+// Sebelum (di file template, misal profile.html)
+{{{firstName}}} {{{lastName}}}
+
+// Sesudah
+{{firstName}} {{lastName}}
+```
