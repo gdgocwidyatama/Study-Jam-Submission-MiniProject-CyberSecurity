@@ -125,7 +125,14 @@ Form profil mengirim nilai field nama depan dan nama belakang ke server, dan tan
 4. Klik tombol `Update` dan amati respons aplikasi yang muncul.
 
 ### 4. Bukti Eksploitasi (Proof of Concept / PoC)
+
+**Sebelum Patch:**
+
 ![Popup alert XSS muncul](assets/xss-alert-popup.png)
+
+**Sesudah Patch:**
+
+![XSS setelah perbaikan](assets/after-xss-patched.png)
 
 ### 5. Dampak (Impact)
 Penyerang dapat menyisipkan skrip berbahaya yang akan dieksekusi di browser pengguna lain yang melihat profil tersebut, berpotensi mencuri sesi/cookie atau melakukan aksi atas nama korban (session hijacking).
