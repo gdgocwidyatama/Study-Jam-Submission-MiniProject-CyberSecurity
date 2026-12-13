@@ -1,0 +1,34 @@
+name: Auto Move Submissions
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  move-folders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Move root participant folders to submissions
+        run: |
+          mkdir -p submissions
+          MOVED=false
+          for item in *; do
+            if [ -d "$item" ] && [ "$item" != "submissions" ] && [ "$item" != "templates" ] && [ "$item" != ".github" ]; then
+              git mv "$item" "submissions/$item"
+              MOVED=true
+            fi
+          done
+          
+          if [ "$MOVED" = true ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: auto-move submission folder to submissions/"
+            git push
+          fi
